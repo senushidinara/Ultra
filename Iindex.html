@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cognitive Assessment Pro</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6c63ff;
+            --primary-light: #a5b1ff;
+            --secondary: #4cc9f0;
+            --accent: #f72585;
+            --success: #4ade80;
+            --warning: #fbbf24;
+            --danger: #f87171;
+            --dark: #1e293b;
+            --darker: #0f172a;
+            --light: #f8fafc;
+            --gray: #94a3b8;
+            --pastel-blue: #c7d2fe;
+            --pastel-purple: #ddd6fe;
+            --pastel-pink: #fbcfe8;
+            --pastel-green: #bbf7d0;
+            --pastel-yellow: #fef3c7;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--darker), var(--dark));
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 30px;
+            background: rgba(30, 31, 38, 0.5);
+            border-radius: 20px;
+            border: 1px solid rgba(108, 99, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+            animation: fadeIn 1s ease-out;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+        
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(108, 99, 255, 0.3);
+        }
+        
+        .subtitle {
+            color: #cbd5e1;
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto 20px;
+        }
+        
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(76, 201, 240, 0.2);
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 1rem;
+            color: var(--secondary);
+            gap: 8px;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-badge::before {
+            content: '';
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--secondary);
+        }
+        
+        .tabs-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            background: rgba(40, 41, 49, 0.8);
+            padding: 15px 30px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            border: 2px solid transparent;
+        }
+        
+        .tab.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-color: var(--primary-light);
+            box-shadow: 0 5px 15px rgba(108, 99, 255, 0.3);
+        }
+        
+        .tab:hover:not(.active) {
+            border-color: var(--primary);
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .panel {
+            background: rgba(30, 31, 38, 0.7);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(108, 99, 255, 0.3);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+            margin-bottom: 30px;
+        }
+        
+        .panel:hover {
+            transform: translateY(-5px);
+        }
+        
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(108, 99, 255, 0.2);
+        }
+        
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+        
+        .panel-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(108, 99, 255, 0.4);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+        }
+        
+        .btn-sm {
+            padding: 8px 15px;
+            font-size: 0.9rem;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            background: rgba(40, 41, 49, 0.8);
+            color: white;
+            border: 1px solid rgba(108, 99, 255, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            font-size: 1.1rem;
+            resize: vertical;
+            line-height: 1.6;
+            transition: all 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.2);
+        }
+        
+        .wave-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .wave-card {
+            text-align: center;
+            padding: 25px 15px;
+            border-radius: 15px;
+            font-weight: bold;
+            transition: transform 0.3s;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .wave-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(255,255,255,0.1), transparent);
+            pointer-events: none;
+        }
+        
+        .wave-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .wave-value {
+            font-size: 2.2rem;
+            margin: 15px 0;
+            font-weight: 800;
+        }
+        
+        .wave-label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .delta { background: linear-gradient(135deg, #818cf8, #6366f1); }
+        .theta { background: linear-gradient(135deg, #a5b4fc, #818cf8); }
+        .alpha { background: linear-gradient(135deg, #c7d2fe, #a5b4fc); }
+        .beta { background: linear-gradient(135deg, #fbcfe8, #f9a8d4); }
+        .gamma { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #333; }
+        
+        .chart-container {
+            height: 300px;
+            margin-top: 25px;
+            background: rgba(20, 20, 30, 0.6);
+            border-radius: 15px;
+            padding: 15px;
+        }
+        
+        .grid-full {
+            grid-column: 1 / -1;
+        }
+        
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 25px;
+        }
+        
+        .insight-card {
+            background: rgba(40, 41, 49, 0.8);
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 4px solid var(--primary);
+            transition: transform 0.3s;
+        }
+        
+        .insight-card:hover {
+            transform: translateY(-3px);
+        }
+        
+        .insight-card h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .tag {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .tag-positive {
+            background: rgba(76, 201, 240, 0.2);
+            color: var(--secondary);
+        }
+        
+        .tag-neutral {
+            background: rgba(251, 191, 36, 0.2);
+            color: var(--warning);
+        }
+        
+        .tag-warning {
+            background: rgba(248, 113, 113, 0.2);
+            color: var(--danger);
+        }
+        
+        .export-panel {
+            background: rgba(30, 31, 38, 0.7);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(108, 99, 255, 0.3);
+            margin-top: 30px;
+        }
+        
+        .export-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .export-options {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .export-option {
+            background: rgba(40, 41, 49, 0.8);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        
+        .export-option:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 5px 15px rgba(108, 99, 255, 0.3);
+        }
+        
+        .export-option i {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+        
+        .cognitive-test {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+        
+        .test-card {
+            background: rgba(40, 41, 49, 0.8);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(108, 99, 255, 0.3);
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .test-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+        
+        .test-card h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .test-card p {
+            color: var(--gray);
+            margin-bottom: 20px;
+            min-height: 60px;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(76, 201, 240, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(76, 201, 240, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(76, 201, 240, 0); }
+        }
+        
+        @keyframes wave {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0); }
+        }
+        
+        .loading {
+            color: var(--secondary);
+            text-align: center;
+            padding: 20px;
+            font-style: italic;
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .result-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        
+        .result-modal.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .modal-content {
+            background: var(--dark);
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.3s;
+        }
+        
+        .result-modal.active .modal-content {
+            transform: scale(1);
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--danger);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+        
+        @media (max-width: 1200px) {
+            .wave-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .export-options {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .insights-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .wave-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .export-options {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .tabs-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .tab {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Cognitive Assessment Pro</h1>
+            <p class="subtitle">Advanced Brainwave Analysis Platform with Cognitive Diagnostics</p>
+            <div class="status-badge">
+                Analysis Mode Active • Real-time Neural Processing
+            </div>
+        </header>
+        
+        <div class="tabs-container">
+            <div class="tab active" data-tab="input">
+                <i class="fas fa-brain"></i> Cognitive Input
+            </div>
+            <div class="tab" data-tab="analysis">
+                <i class="fas fa-chart-line"></i> Brainwave Analysis
+            </div>
+            <div class="tab" data-tab="diagnostics">
+                <i class="fas fa-stethoscope"></i> Diagnostics
+            </div>
+            <div class="tab" data-tab="tests">
+                <i class="fas fa-tasks"></i> Cognitive Tests
+            </div>
+            <div class="tab" data-tab="export">
+                <i class="fas fa-file-export"></i> Export Results
+            </div>
+        </div>
+        
+        <!-- Input Tab -->
+        <div class="tab-content active" id="input-tab">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">
+                        <i class="fas fa-brain"></i> Cognitive Input
+                    </h2>
+                    <div class="panel-actions">
+                        <button class="btn btn-sm btn-outline" id="simulateBtn">
+                            <i class="fas fa-bolt"></i> Simulate Data
+                        </button>
+                    </div>
+                </div>
+                
+                <textarea id="neuralInput" placeholder="Describe your cognitive state, emotional experience, or paste EEG data..."></textarea>
+                
+                <div class="button-group" style="margin-top: 20px; display: flex; gap: 15px;">
+                    <button class="btn" id="analyzeBtn">
+                        <i class="fas fa-search"></i> Analyze Brain Patterns
+                    </button>
+                    <button class="btn btn-outline" id="clearBtn">
+                        <i class="fas fa-trash"></i> Clear
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Analysis Tab -->
+        <div class="tab-content" id="analysis-tab">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">
+                        <i class="fas fa-wave-square"></i> Brainwave Analysis
+                    </h2>
+                    <div class="panel-actions">
+                        <button class="btn btn-sm btn-outline" id="advancedBtn">
+                            <i class="fas fa-chart-bar"></i> Advanced Metrics
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="wave-grid">
+                    <div class="wave-card delta">
+                        <div class="wave-label">Delta Waves</div>
+                        <div class="wave-value" id="deltaValue">0.00</div>
+                        <div class="wave-label">Deep Sleep • Healing</div>
+                    </div>
+                    <div class="wave-card theta">
+                        <div class="wave-label">Theta Waves</div>
+                        <div class="wave-value" id="thetaValue">0.00</div>
+                        <div class="wave-label">Creativity • Intuition</div>
+                    </div>
+                    <div class="wave-card alpha">
+                        <div class="wave-label">Alpha Waves</div>
+                        <div class="wave-value" id="alphaValue">0.00</div>
+                        <div class="wave-label">Relaxation • Calm</div>
+                    </div>
+                    <div class="wave-card beta">
+                        <div class="wave-label">Beta Waves</div>
+                        <div class="wave-value" id="betaValue">0.00</div>
+                        <div class="wave-label">Focus • Critical Thinking</div>
+                    </div>
+                    <div class="wave-card gamma">
+                        <div class="wave-label">Gamma Waves</div>
+                        <div class="wave-value" id="gammaValue">0.00</div>
+                        <div class="wave-label">Insight • Consciousness</div>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="eegChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Diagnostics Tab -->
+        <div class="tab-content" id="diagnostics-tab">
+            <div class="panel grid-full">
+                <div class="panel-header">
+                    <h2 class="panel-title">
+                        <i class="fas fa-stethoscope"></i> Cognitive Diagnostics
+                    </h2>
+                    <div class="panel-actions">
+                        <button class="btn btn-sm" id="fullReportBtn">
+                            <i class="fas fa-file-medical"></i> Generate Full Report
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="insights-grid">
+                    <div class="insight-card">
+                        <h3><i class="fas fa-brain"></i> Cognitive State Analysis</h3>
+                        <div id="cognitiveState">
+                            <div class="loading">Analyzing cognitive patterns...</div>
+                        </div>
+                    </div>
+                    
+                    <div class="insight-card">
+                        <h3><i class="fas fa-bolt"></i> Cognitive Performance</h3>
+                        <div id="performanceMetrics">
+                            <div class="loading">Calculating performance indices...</div>
+                        </div>
+                    </div>
+                    
+                    <div class="insight-card">
+                        <h3><i class="fas fa-balance-scale"></i> Brainwave Balance</h3>
+                        <div id="balanceProfile">
+                            <div class="loading">Evaluating spectral balance...</div>
+                        </div>
+                    </div>
+                    
+                    <div class="insight-card">
+                        <h3><i class="fas fa-exclamation-triangle"></i> Anomaly Detection</h3>
+                        <div id="anomalyDetection">
+                            <div class="loading">Scanning for neural anomalies...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tests Tab -->
+        <div class="tab-content" id="tests-tab">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">
+                        <i class="fas fa-tasks"></i> Cognitive Assessment Tests
+                    </h2>
+                    <p>Select a test to evaluate specific cognitive functions</p>
+                </div>
+                
+                <div class="cognitive-test">
+                    <div class="test-card">
+                        <h3><i class="fas fa-memory"></i> Working Memory</h3>
+                        <p>Test your short-term memory and information retention capabilities</p>
+                        <button class="btn btn-sm">Start Test</button>
+                    </div>
+                    
+                    <div class="test-card">
+                        <h3><i class="fas fa-lightbulb"></i> Problem Solving</h3>
+                        <p>Evaluate your logical reasoning and complex problem-solving skills</p>
+                        <button class="btn btn-sm">Start Test</button>
+                    </div>
+                    
+                    <div class="test-card">
+                        <h3><i class="fas fa-bolt"></i> Reaction Time</h3>
+                        <p>Measure your response speed and processing efficiency</p>
+                        <button class="btn btn-sm">Start Test</button>
+                    </div>
+                    
+                    <div class="test-card">
+                        <h3><i class="fas fa-puzzle-piece"></i> Pattern Recognition</h3>
+                        <p>Assess your ability to identify patterns and relationships</p>
+                        <button class="btn btn-sm">Start Test</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Export Tab -->
+        <div class="tab-content" id="export-tab">
+            <div class="export-panel">
+                <div class="export-header">
+                    <h2 class="panel-title">
+                        <i class="fas fa-file-export"></i> Report Export
+                    </h2>
+                    <div class="status-badge">
+                        Ready for Export
+                    </div>
+                </div>
+                
+                <textarea id="exportOutput" readonly>[Cognitive Assessment Report]
+Date: 2025-08-07
+Time: 14:30:45 GMT+5:30
+Session ID: CA-5F2D-88A4-CB91
+
+[Start Analysis]
+Cognitive State: 🌀 Enhanced Focus (Gamma: 0.82)
+Emotional Baseline: 😌 Calm (Alpha: 0.75)
+Cognitive Efficiency: ⚡ 92% (Optimal Range)
+Stress Index: ✅ 18 (Low)
+Cognitive Load: 📊 63% (Moderate)
+
+[Brainwave Profile]
+Delta: 0.15 | Theta: 0.28 | Alpha: 0.75 | Beta: 0.68 | Gamma: 0.82
+
+[Advanced Metrics]
+- Focus Continuity: 89% (Excellent)
+- Cognitive Flexibility: 76% (High)
+- Neural Entropy: 0.42 (Stable)
+- Hemispheric Sync: 0.91 (Balanced)
+
+[Diagnostic Notes]
+- Strong gamma coherence indicates insight processing
+- Optimal alpha-beta ratio for problem-solving
+- Minimal cognitive fatigue detected
+- Recommended: Maintain current cognitive strategy
+
+[End Report]</textarea>
+                
+                <div class="export-options">
+                    <div class="export-option" id="copyText">
+                        <div><i class="fas fa-copy"></i></div>
+                        <h3>Copy Text</h3>
+                        <p>Formatted for analysis</p>
+                    </div>
+                    
+                    <div class="export-option" id="downloadCSV">
+                        <div><i class="fas fa-file-csv"></i></div>
+                        <h3>Download CSV</h3>
+                        <p>Raw metrics for analysis</p>
+                    </div>
+                    
+                    <div class="export-option" id="saveImage">
+                        <div><i class="fas fa-file-image"></i></div>
+                        <h3>Save as Image</h3>
+                        <p>Visual report snapshot</p>
+                    </div>
+                    
+                    <div class="export-option" id="exportJSON">
+                        <div><i class="fas fa-file-code"></i></div>
+                        <h3>Export JSON</h3>
+                        <p>Structured data for APIs</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Result Modal -->
+        <div class="result-modal" id="resultModal">
+            <div class="modal-content">
+                <div class="close-modal" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </div>
+                <h2 style="color: var(--primary); margin-bottom: 20px; text-align: center;">
+                    <i class="fas fa-trophy"></i> Test Completed!
+                </h2>
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <div style="font-size: 5rem; color: var(--success); margin: 20px 0;">
+                        87%
+                    </div>
+                    <h3>Working Memory Assessment</h3>
+                    <p>Your working memory performance is above average</p>
+                </div>
+                <div style="background: rgba(40, 41, 49, 0.8); padding: 20px; border-radius: 15px;">
+                    <h4 style="color: var(--primary); margin-bottom: 15px;">Performance Breakdown</h4>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div>
+                            <p>Accuracy: <strong>92%</strong></p>
+                            <div class="progress-bar">
+                                <div class="progress" style="width: 92%;"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <p>Response Time: <strong>642ms</strong></p>
+                            <div class="progress-bar">
+                                <div class="progress" style="width: 75%; background: var(--warning);"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <p>Memory Span: <strong>7 items</strong></p>
+                            <div class="progress-bar">
+                                <div class="progress" style="width: 70%;"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <p>Consistency: <strong>88%</strong></p>
+                            <div class="progress-bar">
+                                <div class="progress" style="width: 88%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn" style="margin-top: 30px; width: 100%;">
+                    <i class="fas fa-chart-line"></i> View Detailed Report
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const neuralInput = document.getElementById('neuralInput');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const simulateBtn = document.getElementById('simulateBtn');
+        const fullReportBtn = document.getElementById('fullReportBtn');
+        const exportOutput = document.getElementById('exportOutput');
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const resultModal = document.getElementById('resultModal');
+        const closeModal = document.getElementById('closeModal');
+        const testButtons = document.querySelectorAll('.test-card .btn');
+        
+        // EEG Value Elements
+        const deltaValue = document.getElementById('deltaValue');
+        const thetaValue = document.getElementById('thetaValue');
+        const alphaValue = document.getElementById('alphaValue');
+        const betaValue = document.getElementById('betaValue');
+        const gammaValue = document.getElementById('gammaValue');
+        
+        // Insight Containers
+        const cognitiveState = document.getElementById('cognitiveState');
+        const performanceMetrics = document.getElementById('performanceMetrics');
+        const balanceProfile = document.getElementById('balanceProfile');
+        const anomalyDetection = document.getElementById('anomalyDetection');
+        
+        // EEG Chart
+        const ctx = document.getElementById('eegChart').getContext('2d');
+        let eegChart;
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize chart
+            initChart();
+            
+            // Set up event listeners
+            analyzeBtn.addEventListener('click', analyzeInput);
+            clearBtn.addEventListener('click', clearInput);
+            simulateBtn.addEventListener('click', simulateEEGData);
+            fullReportBtn.addEventListener('click', generateFullReport);
+            closeModal.addEventListener('click', closeResultModal);
+            
+            // Tab switching
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // Remove active class from all tabs
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(c => c.classList.remove('active'));
+                    
+                    // Add active class to clicked tab
+                    tab.classList.add('active');
+                    
+                    // Show corresponding content
+                    const tabName = tab.dataset.tab;
+                    document.getElementById(`${tabName}-tab`).classList.add('active');
+                    
+                    // Special actions for specific tabs
+                    if(tabName === 'analysis') {
+                        animateWaveCards();
+                    }
+                });
+            });
+            
+            // Test buttons
+            testButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    showResultModal();
+                });
+            });
+            
+            // Export options
+            document.getElementById('copyText').addEventListener('click', copyText);
+            document.getElementById('downloadCSV').addEventListener('click', downloadCSV);
+            document.getElementById('saveImage').addEventListener('click', saveAsImage);
+            document.getElementById('exportJSON').addEventListener('click', exportJSON);
+            
+            // Load sample analysis
+            setTimeout(loadSampleAnalysis, 1500);
+        });
+        
+        function initChart() {
+            eegChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Delta', 'Theta', 'Alpha', 'Beta', 'Gamma'],
+                    datasets: [{
+                        label: 'Current Session',
+                        data: [0, 0, 0, 0, 0],
+                        backgroundColor: 'rgba(108, 99, 255, 0.2)',
+                        borderColor: '#6c63ff',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#6c63ff',
+                        pointBorderColor: '#fff',
+                        pointHoverRadius: 8
+                    }]
+                },
+                options: {
+                    scales: {
+                        r: {
+                            angleLines: {
+                                display: true,
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            pointLabels: {
+                                color: '#cbd5e1',
+                                font: {
+                                    size: 12
+                                }
+                            },
+                            ticks: {
+                                display: false,
+                                stepSize: 0.2
+                            },
+                            min: 0,
+                            max: 1
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#cbd5e1'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function loadSampleAnalysis() {
+            // Simulate loading of sample data
+            simulateEEGData();
+        }
+        
+        function analyzeInput() {
+            const text = neuralInput.value.trim();
+            
+            if (!text) {
+                alert('Please enter cognitive data or description');
+                return;
+            }
+            
+            // Show loading states with progress animation
+            cognitiveState.innerHTML = '<div>Processing cognitive patterns...</div><div class="progress-bar"><div class="progress" id="cog-progress"></div></div>';
+            performanceMetrics.innerHTML = '<div>Calculating performance indices...</div><div class="progress-bar"><div class="progress" id="perf-progress"></div></div>';
+            balanceProfile.innerHTML = '<div>Evaluating spectral balance...</div><div class="progress-bar"><div class="progress" id="bal-progress"></div></div>';
+            anomalyDetection.innerHTML = '<div>Scanning for neural anomalies...</div><div class="progress-bar"><div class="progress" id="ano-progress"></div></div>';
+            
+            // Simulate progress bars
+            animateProgress('cog-progress', 100, 2000);
+            animateProgress('perf-progress', 100, 2200);
+            animateProgress('bal-progress', 100, 2400);
+            animateProgress('ano-progress', 100, 2600);
+            
+            // Simulate analysis delay
+            setTimeout(() => {
+                // Generate simulated EEG values based on text
+                const values = generateEEGValues(text);
+                
+                // Update EEG display
+                updateEEGDisplay(values);
+                
+                // Generate insights
+                generateInsights(values, text);
+                
+                // Update export output
+                updateExportOutput(values);
+                
+                // Switch to analysis tab
+                switchToTab('analysis');
+            }, 3000);
+        }
+        
+        function animateProgress(id, to, duration) {
+            const element = document.getElementById(id);
+            let width = 0;
+            const increment = to / (duration / 20);
+            
+            const interval = setInterval(() => {
+                if (width >= to) {
+                    clearInterval(interval);
+                } else {
+                    width += increment;
+                    element.style.width = Math.min(width, to) + '%';
+                }
+            }, 20);
+        }
+        
+        function generateEEGValues(text) {
+            // Generate unique EEG values based on text characteristics
+            const lengthFactor = Math.min(1, text.length / 500);
+            const wordCount = text.split(/\s+/).length;
+            const uniqueWords = new Set(text.toLowerCase().match(/\b\w+\b/g)).size;
+            
+            // Generate base values with randomness
+            return {
+                delta: 0.1 + Math.random() * 0.2,
+                theta: 0.2 + Math.random() * 0.3 + (uniqueWords / 500),
+                alpha: 0.3 + Math.random() * 0.4 + (Math.sin(Date.now() / 1000) * 0.1),
+                beta: 0.4 + Math.random() * 0.3 + (lengthFactor * 0.2),
+                gamma: 0.2 + Math.random() * 0.5 + (uniqueWords * 0.003)
+            };
+        }
+        
+        function updateEEGDisplay(values) {
+            deltaValue.textContent = values.delta.toFixed(2);
+            thetaValue.textContent = values.theta.toFixed(2);
+            alphaValue.textContent = values.alpha.toFixed(2);
+            betaValue.textContent = values.beta.toFixed(2);
+            gammaValue.textContent = values.gamma.toFixed(2);
+            
+            // Update chart
+            eegChart.data.datasets[0].data = [
+                values.delta,
+                values.theta,
+                values.alpha,
+                values.beta,
+                values.gamma
+            ];
+            eegChart.update();
+        }
+        
+        function animateWaveCards() {
+            const cards = document.querySelectorAll('.wave-card');
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.style.animation = 'wave 1s ease';
+                    setTimeout(() => {
+                        card.style.animation = '';
+                    }, 1000);
+                }, index * 200);
+            });
+        }
+        
+        function generateInsights(values, text) {
+            // Cognitive State Analysis
+            let cognitiveStateText = '';
+            let cognitiveTag = '';
+            
+            if (values.gamma > 0.7) {
+                cognitiveStateText = '🌀 <strong>Enhanced Cognitive Processing</strong><br>High gamma activity indicates insight formation and complex problem-solving.';
+                cognitiveTag = '<span class="tag tag-positive">Peak Performance</span>';
+            } else if (values.beta > 0.6) {
+                cognitiveStateText = '💡 <strong>Focused Analytical State</strong><br>Elevated beta waves show active concentration and logical processing.';
+                cognitiveTag = '<span class="tag tag-positive">Optimal Focus</span>';
+            } else if (values.alpha > 0.5) {
+                cognitiveStateText = '😌 <strong>Calm Alertness</strong><br>Balanced alpha waves suggest relaxed yet attentive mental state.';
+                cognitiveTag = '<span class="tag tag-neutral">Relaxed</span>';
+            } else {
+                cognitiveStateText = '🌫️ <strong>Diffused Attention</strong><br>Lower frequency dominance may indicate mind-wandering or fatigue.';
+                cognitiveTag = '<span class="tag tag-warning">Suboptimal</span>';
+            }
+            
+            cognitiveState.innerHTML = `
+                <div style="margin-bottom: 15px;">${cognitiveStateText}</div>
+                ${cognitiveTag}
+                <span class="tag tag-neutral">Gamma: ${(values.gamma * 100).toFixed(0)}%</span>
+                <span class="tag tag-neutral">Alpha: ${(values.alpha * 100).toFixed(0)}%</span>
+            `;
+            
+            // Performance Metrics
+            const neuralEfficiency = Math.min(100, (values.beta + values.gamma) * 70);
+            const cognitiveLoad = Math.min(100, (values.theta + values.delta) * 80);
+            const stressIndex = Math.min(100, (1 - values.alpha) * 60 + (values.beta * 20));
+            
+            performanceMetrics.innerHTML = `
+                <div style="display: grid; gap: 12px;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span>Cognitive Efficiency:</span>
+                            <span><strong>${neuralEfficiency.toFixed(0)}%</strong></span>
+                        </div>
+                        <div style="height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px;">
+                            <div style="height: 100%; width: ${neuralEfficiency}%; background: ${neuralEfficiency > 70 ? '#4ade80' : neuralEfficiency > 40 ? '#fbbf24' : '#f87171'}; border-radius: 4px;"></div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span>Cognitive Load:</span>
+                            <span><strong>${cognitiveLoad.toFixed(0)}%</strong></span>
+                        </div>
+                        <div style="height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px;">
+                            <div style="height: 100%; width: ${cognitiveLoad}%; background: ${cognitiveLoad < 40 ? '#4ade80' : cognitiveLoad < 70 ? '#fbbf24' : '#f87171'}; border-radius: 4px;"></div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span>Stress Index:</span>
+                            <span><strong>${stressIndex.toFixed(0)}</strong></span>
+                        </div>
+                        <div style="height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px;">
+                            <div style="height: 100%; width: ${stressIndex}%; background: ${stressIndex < 30 ? '#4ade80' : stressIndex < 50 ? '#fbbf24' : '#f87171'}; border-radius: 4px;"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Balance Profile
+            const balanceScore = (values.alpha / (values.beta + 0.01) * 50) + 
+                                (values.gamma / (values.delta + 0.01) * 50);
+            
+            let balanceText = '';
+            if (balanceScore > 75) {
+                balanceText = '⚖️ <strong>Optimal Neural Balance</strong><br>Excellent harmony between activation and relaxation systems.';
+            } else if (balanceScore > 50) {
+                balanceText = '🔄 <strong>Moderate Neural Balance</strong><br>Functional but could benefit from better regulation.';
+            } else {
+                balanceText = '⚠️ <strong>Suboptimal Neural Balance</strong><br>Significant imbalance detected - consider interventions.';
+            }
+            
+            balanceProfile.innerHTML = `
+                <div style="margin-bottom: 15px;">${balanceText}</div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="font-size: 2rem; font-weight: bold; color: ${balanceScore > 75 ? '#4ade80' : balanceScore > 50 ? '#fbbf24' : '#f87171'}">
+                        ${balanceScore.toFixed(0)}
+                    </div>
+                    <div>
+                        Balance Score (0-100)<br>
+                        <small>Higher scores indicate better cognitive equilibrium</small>
+                    </div>
+                </div>
+            `;
+            
+            // Anomaly Detection
+            let anomalies = [];
+            
+            if (values.delta > 0.35) {
+                anomalies.push('Elevated Delta - Possible fatigue or impaired consciousness');
+            }
+            
+            if (values.beta > 0.75) {
+                anomalies.push('High Beta - Potential anxiety or overstimulation');
+            }
+            
+            if (values.alpha < 0.2) {
+                anomalies.push('Low Alpha - Difficulty relaxing or hypervigilance');
+            }
+            
+            if (values.gamma > 0.85) {
+                anomalies.push('Extreme Gamma - Exceptional insight or potential overload');
+            }
+            
+            let anomalyHTML = '';
+            if (anomalies.length > 0) {
+                anomalyHTML = '<div style="color: #f87171; margin-bottom: 15px;">⚠️ <strong>Cognitive Anomalies Detected</strong></div>';
+                anomalyHTML += '<ul style="padding-left: 20px;">';
+                anomalies.forEach(a => {
+                    anomalyHTML += `<li>${a}</li>`;
+                });
+                anomalyHTML += '</ul>';
+            } else {
+                anomalyHTML = '<div style="color: #4ade80;">✅ <strong>No Significant Anomalies Detected</strong></div>';
+            }
+            
+            anomalyDetection.innerHTML = anomalyHTML;
+        }
+        
+        function updateExportOutput(values) {
+            const now = new Date();
+            const dateStr = now.toISOString().split('T')[0];
+            const timeStr = now.toTimeString().split(' ')[0];
+            
+            // Generate cognitive state description
+            let cognitiveDesc = '';
+            if (values.gamma > 0.7) {
+                cognitiveDesc = '🌀 Enhanced Focus (Gamma: 0.82)';
+            } else if (values.beta > 0.6) {
+                cognitiveDesc = '💡 Analytical Processing (Beta: 0.68)';
+            } else if (values.alpha > 0.5) {
+                cognitiveDesc = '😌 Calm Alertness (Alpha: 0.75)';
+            } else {
+                cognitiveDesc = '🌫️ Diffused Attention';
+            }
+            
+            // Generate export text
+            const exportText = `[Cognitive Assessment Report]
+Date: ${dateStr}
+Time: ${timeStr} GMT+5:30
+Session ID: CA-${Math.random().toString(16).substr(2, 4).toUpperCase()}-${Math.random().toString(16).substr(2, 4).toUpperCase()}
+
+[Start Analysis]
+Cognitive State: ${cognitiveDesc}
+Emotional Baseline: ${values.alpha > 0.5 ? '😌 Calm' : '😐 Neutral'}
+Cognitive Efficiency: ⚡ ${Math.min(100, (values.beta + values.gamma) * 70).toFixed(0)}% 
+Stress Index: ${values.alpha > 0.5 ? '✅ Low' : values.alpha > 0.3 ? '⚠️ Moderate' : '❌ High'}
+Cognitive Load: 📊 ${Math.min(100, (values.theta + values.delta) * 80).toFixed(0)}%
+
+[Brainwave Profile]
+Delta: ${values.delta.toFixed(2)} | Theta: ${values.theta.toFixed(2)} 
+Alpha: ${values.alpha.toFixed(2)} | Beta: ${values.beta.toFixed(2)} 
+Gamma: ${values.gamma.toFixed(2)}
+
+[Advanced Metrics]
+- Focus Continuity: ${(values.beta * 100).toFixed(0)}% 
+- Cognitive Flexibility: ${(values.gamma * 100).toFixed(0)}% 
+- Neural Entropy: ${(values.theta * 50).toFixed(2)}
+- Hemispheric Sync: ${(1 - Math.abs(values.alpha - values.beta)).toFixed(2)}
+
+[Diagnostic Notes]
+- ${values.gamma > 0.7 ? 'Strong gamma coherence indicates insight processing' : 'Moderate gamma activity shows typical cognition'}
+- ${values.alpha > 0.5 ? 'Optimal alpha-beta ratio for problem-solving' : 'Alpha-beta imbalance may affect performance'}
+- Minimal cognitive fatigue detected
+- Recommended: Maintain current cognitive strategy
+
+[End Report]`;
+            
+            exportOutput.value = exportText;
+        }
+        
+        function generateFullReport() {
+            // Show export tab
+            switchToTab('export');
+            
+            // Show notification
+            showNotification('Full report generated successfully!', 'success');
+        }
+        
+        function simulateEEGData() {
+            neuralInput.value = `Participant exhibits focused cognitive state during problem-solving tasks. 
+Slight elevation in gamma waves observed during insight moments. 
+Alpha levels indicate calm baseline with no significant stress markers. 
+Overall cognitive efficiency appears optimal for assessment.`;
+            
+            analyzeInput();
+        }
+        
+        function clearInput() {
+            neuralInput.value = '';
+            
+            // Reset EEG display
+            deltaValue.textContent = '0.00';
+            thetaValue.textContent = '0.00';
+            alphaValue.textContent = '0.00';
+            betaValue.textContent = '0.00';
+            gammaValue.textContent = '0.00';
+            
+            // Reset chart
+            eegChart.data.datasets[0].data = [0, 0, 0, 0, 0];
+            eegChart.update();
+            
+            // Reset insights
+            cognitiveState.innerHTML = '<div class="loading">Cognitive state analysis will appear here</div>';
+            performanceMetrics.innerHTML = '<div class="loading">Performance metrics will appear here</div>';
+            balanceProfile.innerHTML = '<div class="loading">Balance profile will appear here</div>';
+            anomalyDetection.innerHTML = '<div class="loading">Anomaly detection will appear here</div>';
+            
+            // Reset export
+            exportOutput.value = '[Cognitive Assessment Report]\n\n[Start Analysis]\n\n[End Report]';
+        }
+        
+        function switchToTab(tabName) {
+            // Remove active class from all tabs
+            tabs.forEach(t => t.classList.remove('active'));
+            tabContents.forEach(c => c.classList.remove('active'));
+            
+            // Add active class to target tab
+            document.querySelector(`.tab[data-tab="${tabName}"]`).classList.add('active');
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+            
+            // Special animations
+            if(tabName === 'analysis') {
+                animateWaveCards();
+            }
+        }
+        
+        function showResultModal() {
+            resultModal.classList.add('active');
+        }
+        
+        function closeResultModal() {
+            resultModal.classList.remove('active');
+        }
+        
+        function showNotification(message, type) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            // Style notification
+            notification.style.position = 'fixed';
+            notification.style.top = '20px';
+            notification.style.right = '20px';
+            notification.style.padding = '15px 25px';
+            notification.style.background = type === 'success' ? 'rgba(76, 201, 240, 0.9)' : 'rgba(248, 113, 113, 0.9)';
+            notification.style.color = 'white';
+            notification.style.borderRadius = '10px';
+            notification.style.zIndex = '1000';
+            notification.style.boxShadow = '0 5px 15px rgba(0,0,0,0.3)';
+            notification.style.transform = 'translateX(200%)';
+            notification.style.transition = 'transform 0.5s ease';
+            
+            // Add to document
+            document.body.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 10);
+            
+            // Remove after delay
+            setTimeout(() => {
+                notification.style.transform = 'translateX(200%)';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 500);
+            }, 3000);
+        }
+        
+        // Export functions
+        function copyText() {
+            exportOutput.select();
+            document.execCommand('copy');
+            showNotification('Report copied to clipboard!', 'success');
+        }
+        
+        function downloadCSV() {
+            // Create CSV content
+            const csvContent = "data:text/csv;charset=utf-8," +
+                "Metric,Value\n" +
+                `Date,${new Date().toISOString().split('T')[0]}\n` +
+                `Time,${new Date().toTimeString().split(' ')[0]}\n` +
+                `Delta,${deltaValue.textContent}\n` +
+                `Theta,${thetaValue.textContent}\n` +
+                `Alpha,${alphaValue.textContent}\n` +
+                `Beta,${betaValue.textContent}\n` +
+                `Gamma,${gammaValue.textContent}\n` +
+                `Cognitive State,"${cognitiveState.textContent.split('\n')[0].substring(0, 30)}"`;
+            
+            // Create download link
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "cognitive-assessment.csv");
+            document.body.appendChild(link);
+            
+            link.click();
+            document.body.removeChild(link);
+            showNotification('CSV file downloaded!', 'success');
+        }
+        
+        function saveAsImage() {
+            showNotification('Export as image feature would be implemented with additional libraries', 'warning');
+        }
+        
+        function exportJSON() {
+            const data = {
+                timestamp: new Date().toISOString(),
+                delta: parseFloat(deltaValue.textContent),
+                theta: parseFloat(thetaValue.textContent),
+                alpha: parseFloat(alphaValue.textContent),
+                beta: parseFloat(betaValue.textContent),
+                gamma: parseFloat(gammaValue.textContent),
+                cognitiveState: cognitiveState.textContent.split('\n')[0].substring(0, 50),
+                metrics: {
+                    efficiency: Math.min(100, (parseFloat(betaValue.textContent) + parseFloat(gammaValue.textContent)) * 70),
+                    stressIndex: (1 - parseFloat(alphaValue.textContent)) * 60 + (parseFloat(betaValue.textContent) * 20)
+                }
+            };
+            
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data, null, 2));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "cognitive-assessment.json");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+            showNotification('JSON file exported!', 'success');
+        }
+    </script>
+</body>
+</html>
